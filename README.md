@@ -1,1 +1,6 @@
-# kanban-tracker-project
+# Kanban Task Tracker
+
+1) Сам проект (Tasks, Projects, Users) + (авторизация, действия с задачами, ограничения)
+2) Тесты + задокументированная ошибка (начинать поздно делать проект ;)
+3) Documentation
+4) БД 

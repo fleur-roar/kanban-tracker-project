@@ -2,20 +2,21 @@
 Main Classes for Kanban tracker.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
-from .enums import Priority, Status
+from enums import Priority, Status
+from errors import ValidationError
+from rules import validate_transition
 
 
 def _check_text(value: str, field_name: str) -> None:
     if not value.strip():
-        raise ValueError(f"{field_name} should not be blank")
+        raise ValidationError(f"{field_name} should not be blank")
 
 
 @dataclass(frozen=True)
 class User:
-    
     id: int
     name: str
 
@@ -25,7 +26,6 @@ class User:
 
 @dataclass(frozen=True)
 class Project:
-    
     id: int
     title: str
     owner_id: int
@@ -36,26 +36,28 @@ class Project:
 
 @dataclass(frozen=True)
 class Task:
-
     id: int
     project_id: int
     title: str
     description: str = ""
     assignee_id: int | None = None
-    priority: Priority = Priority.MEDIUM
+    priority: Priority = Priority.LOW
     status: Status = Status.TODO
 
     def __post_init__(self) -> None:
         _check_text(self.title, "Task name")
         if not isinstance(self.priority, Priority):
-            raise ValueError("Priority should be one of set vriants")
+            raise ValidationError("Priority should be a Priority value")
         if not isinstance(self.status, Status):
-            raise ValueError("Status should be one of set vriants")
+            raise ValidationError("Status should be a Status value")
+
+    def move_to(self, new_status: Status) -> "Task":
+        validate_transition(self.status, new_status)
+        return replace(self, status=new_status)
 
 
 @dataclass(frozen=True)
 class Comment:
-
     id: int
     task_id: int
     author_id: int
@@ -63,4 +65,4 @@ class Comment:
     created_at: datetime
 
     def __post_init__(self) -> None:
-        _check_text(self.text, "СComment text")
+        _check_text(self.text, "Comment text")

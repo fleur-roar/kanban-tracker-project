@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kanban-tracker-project"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+# Пока модули лежат в корне. Позже перенесём их в пакет src/task_tracker.
+[tool.setuptools]
+py-modules = ["classes", "enums", "errors", "rules"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

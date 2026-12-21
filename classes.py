@@ -2,7 +2,7 @@
 Main Classes for Kanban tracker.
 """
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import datetime
 
 from enums import Priority, Status
@@ -34,7 +34,7 @@ class Project:
         _check_text(self.title, "Project title")
 
 
-@dataclass(frozen=True)
+@dataclass
 class Task:
     id: int
     project_id: int
@@ -51,9 +51,10 @@ class Task:
         if not isinstance(self.status, Status):
             raise ValidationError("Status should be a Status value")
 
-    def move_to(self, new_status: Status) -> "Task":
+    def move_to(self, new_status: Status) -> None:
+        """Проверить переход и изменить статус этой задачи в памяти."""
         validate_transition(self.status, new_status)
-        return replace(self, status=new_status)
+        self.status = new_status
 
 
 @dataclass(frozen=True)
@@ -66,3 +67,11 @@ class Comment:
 
     def __post_init__(self) -> None:
         _check_text(self.text, "Comment text")
+
+@dataclass(frozen=True)
+class TaskFilters:
+    # Фильтры задач по полям
+
+    project_id: int | None = None
+    assignee_id: int | None = None
+    status: Status | None = None

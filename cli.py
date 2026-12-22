@@ -1,4 +1,4 @@
-"""CLI на создавать пользователей + проекты + задачи + изменять их"""
+"""CLI на создавать пользователей + проекты + задачи + изменять их + таблицы красивые"""
 
 import argparse
 import json
@@ -39,6 +39,12 @@ def parser() -> argparse.ArgumentParser:
         help="Путь к базе SQLite",
     )
     root.add_argument("--actor", type=int, help="ID выбранного пользователя")
+    root.add_argument(
+        "--format",
+        choices=("json", "table"),
+        default="json",
+        help="По умолчанию JSON, но можно посмотреть цветную табличку",
+    )
     groups = root.add_subparsers(dest="group", required=True)
 
     db = groups.add_parser("db").add_subparsers(dest="action", required=True)
@@ -160,14 +166,20 @@ def main(argv: list[str] | None = None) -> None:
                 return
             service = TrackerService(storage)
             result = dispatch(service, args)
-            print(
-                json.dumps(
-                    result,
-                    default=_json_default,
-                    ensure_ascii=False,
-                    indent=2,
+            if args.format == "table":
+                # Загружаем оформление только для таблиц
+                from cli_output import print_table
+
+                print_table(result)
+            else:
+                print(
+                    json.dumps(
+                        result,
+                        default=_json_default,
+                        ensure_ascii=False,
+                        indent=2,
+                    )
                 )
-            )
         finally:
             storage.close()
     except (

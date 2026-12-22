@@ -200,3 +200,26 @@ def test_unknown_assignee_does_not_create_task(service: TrackerService) -> None:
     with pytest.raises(NotFoundError):
         service.create_task(1, 1, "New", assignee_id=999)
     assert service.list_tasks(1) == before
+
+@pytest.mark.parametrize("title", ["Учёба", "учёба", "  Учёба  "])
+def test_duplicate_project_is_rejected(
+    service: TrackerService,
+    title: str,
+) -> None:
+    service.create_project(1, "Учёба")
+    before = service.list_projects(1)
+
+    with pytest.raises(ValidationError, match="уже есть проект"):
+        service.create_project(1, title)
+
+    assert service.list_projects(1) == before
+
+
+def test_different_owners_can_use_same_project_title(
+    service: TrackerService,
+) -> None:
+    first = service.create_project(1, "Учёба")
+    second = service.create_project(2, "Учёба")
+
+    assert first.id != second.id
+    assert first.owner_id != second.owner_id

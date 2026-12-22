@@ -77,7 +77,24 @@ class TrackerService:
     def create_project(self, actor_id: int, title: str) -> Project:
         with self.storage.transaction():
             self._user(actor_id)
-            result = self.storage.add_project(Project(0, title.strip(), actor_id))
+
+            # Создаём объект: он также проверит, что название не пустое
+            project = Project(0, title.strip(), actor_id)
+
+            for existing in self.storage.list_projects():
+                same_owner = existing.owner_id == actor_id
+                same_title = (
+                    existing.title.strip().casefold()
+                    == project.title.casefold()
+                )
+
+                if same_owner and same_title:
+                    raise ValidationError(
+                        "У вас уже есть проект с таким названием"
+                    )
+
+            result = self.storage.add_project(project)
+
         logger.info("project_created id=%s actor=%s", result.id, actor_id)
         return result
 
